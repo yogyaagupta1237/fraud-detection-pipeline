@@ -1,22 +1,46 @@
-# Maven
+# Maven build files
 target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+release.properties
 
-# Java
+# Java compiled files
 *.class
+*.jar
+*.war
+*.ear
 
-# IDE
+# IDE files
 .idea/
 .vscode/
 *.iml
-
-# OS
-.DS_Store
-Thumbs.db
+.project
+.classpath
+.settings/
 
 # Logs
 *.log
+logs/
 
-# Environment variables
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.swp
+*.bak
+
+# Kafka local data
+kafka-data/
+kafka-logs/
+
+# Downloaded dependencies and tools
+.mvn/wrapper/maven-wrapper.jar
