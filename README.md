@@ -1,0 +1,238 @@
+# Real-Time Credit Card Fraud Detection Pipeline
+
+A real-time credit card fraud detection system built using **Java, Apache Kafka, and Kafka Streams**. The application processes simulated financial transactions continuously and identifies potentially suspicious activities using rule-based detection techniques.
+
+## Overview
+
+Financial fraud detection requires systems capable of analyzing transactions as they occur.
+
+This project demonstrates a real-time event-driven fraud detection pipeline that consumes transaction streams, analyzes transaction patterns, and generates alerts whenever suspicious activity is identified.
+
+The system currently implements three detection rules:
+
+- High-Value Transaction Detection
+- Transaction Velocity Detection
+- Geographic Hop Detection
+
+## Tech Stack
+
+- **Java 17** – Core programming language
+- **Apache Kafka 3.9.1** – Distributed event streaming platform
+- **Kafka Streams** – Real-time stream processing
+- **Maven** – Dependency management and build automation
+- **Jackson** – JSON serialization and deserialization
+- **PowerShell** – Windows execution automation
+
+## Architecture
+
+```text
+             Transaction Producer
+                      |
+                      |
+                      v
+              Kafka Topic
+              transactions
+                      |
+                      |
+                      v
+               Kafka Streams
+              Fraud Detector
+                      |
+          +-----------+-----------+
+          |           |           |
+          v           v           v
+      High-Value   Velocity    Geographic
+      Detection   Detection   Hop Detection
+          |           |           |
+          +-----------+-----------+
+                      |
+                      v
+              Kafka Topic
+              fraud-alerts
+                      |
+                      v
+                Alert Consumer
+                      |
+                      v
+              Console Fraud Alerts
+```
+
+## Project Components
+
+### 1. TransactionProducer.java
+
+Generates simulated credit card transactions and publishes them to the Kafka `transactions` topic.
+
+Each transaction contains:
+
+- Transaction ID
+- Card ID
+- Transaction amount
+- Country
+- Merchant
+- Timestamp
+
+The producer generates different transaction scenarios, including normal transactions and intentionally suspicious patterns.
+
+### 2. FraudDetectorApp.java
+
+The core processing component of the application.
+
+It uses Kafka Streams to consume transactions and apply three fraud detection rules.
+
+**High-Value Transaction Detection**
+
+Identifies transactions where the amount is greater than or equal to ₹10,000.
+
+Detection rule:
+
+`amount >= 10000`
+
+**Transaction Velocity Detection**
+
+Groups transactions by card ID and counts transactions within a one-minute tumbling window.
+
+An alert is generated when the transaction count reaches exactly five within the window.
+
+Detection rule:
+
+`transaction_count == 5`
+
+**Geographic Hop Detection**
+
+Tracks countries associated with a card within a ten-minute tumbling window.
+
+An alert is generated when a card is observed transacting in a new country within that window.
+
+### 3. AlertConsumer.java
+
+Consumes alerts from the Kafka `fraud-alerts` topic.
+
+It continuously polls Kafka and displays detected suspicious activities in the console.
+
+## Kafka Topics
+
+| Topic | Purpose |
+|---|---|
+| `transactions` | Stores incoming transaction events |
+| `fraud-alerts` | Stores generated fraud alerts |
+
+## Project Structure
+
+```text
+fraud-detection-pipeline/
+│
+├── src/
+│   └── main/
+│       └── java/
+│           └── fraud/
+│               ├── FraudDetectorApp.java
+│               ├── TransactionProducer.java
+│               └── AlertConsumer.java
+│
+├── pom.xml
+├── run.ps1
+├── .gitignore
+└── README.md
+```
+
+## Prerequisites
+
+- Windows operating system
+- Java Development Kit (JDK) 17
+- Apache Maven (optional, as the launcher can download it)
+- Internet connection for initial dependency downloads
+
+The PowerShell launcher can download Maven and Apache Kafka when they are not already available in its expected locations.
+
+## Running the Project
+
+### Step 1: Clone the repository
+
+```bash
+git clone https://github.com/yogyaagupta1237/fraud-detection-pipeline.git
+```
+
+### Step 2: Navigate to the project directory
+
+```bash
+cd fraud-detection-pipeline
+```
+
+### Step 3: Run the application
+
+Open PowerShell in the project directory and execute:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run.ps1
+```
+
+The launcher automates:
+
+1. Checking for Java 17.
+2. Downloading Maven if required.
+3. Downloading and configuring Apache Kafka 3.9.1.
+4. Starting the Kafka broker.
+5. Creating the required Kafka topics.
+6. Compiling the Java application.
+7. Starting the fraud detector.
+8. Starting the transaction producer.
+9. Starting the alert consumer.
+
+Fraud alerts are displayed in the terminal.
+
+Press `Ctrl + C` to stop the application.
+
+## Sample Alert
+
+An alert generated by the application follows this JSON structure:
+
+```json
+{
+  "rule": "HIGH_AMOUNT",
+  "cardId": "4111-0001",
+  "detail": "amount >= 10000",
+  "detectedAt": 1790000000000
+}
+```
+
+Other possible detection rules include:
+
+- `VELOCITY`
+- `GEO_HOP`
+
+## Current Limitations
+
+- Transactions are simulated rather than obtained from a real banking system.
+- Fraud detection currently relies on predefined rules.
+- High transaction amounts do not necessarily indicate fraud.
+- Geographic detection does not calculate physical travel distance.
+- Alerts are displayed in the console rather than through a graphical dashboard.
+- Detection thresholds are currently fixed in the application.
+
+## Future Improvements
+
+- Integrate machine learning-based anomaly detection.
+- Introduce configurable fraud detection thresholds.
+- Develop a real-time fraud monitoring dashboard.
+- Add persistent transaction storage.
+- Improve geographic anomaly detection.
+- Introduce historical transaction analysis.
+
+## Learning Outcomes
+
+Through this project, I explored:
+
+- Event-driven architecture
+- Apache Kafka producers and consumers
+- Real-time stream processing
+- Kafka Streams windowing and aggregation
+- JSON-based event communication
+- Rule-based anomaly detection
+- Java application automation
+
+## Author
+
+**Yogya Gupta**
+
+GitHub: [@yogyaagupta1237](https://github.com/yogyaagupta1237)
